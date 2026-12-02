@@ -26,55 +26,12 @@ effector_comp_summ <- readRDS("results/effector_comp_summ.RDS")
 eff_metr <- readRDS("results/dom_source.RDS")
 sources_to_del_data <- readRDS("results/source_to_del_data.RDS")
 sensitivity <- readr::read_tsv("results/sensitivity/model_sensitivity.tsv")
+effector_comp <- readRDS("./results/effector_loss_dom_40.RDS")
+degeneracy_null <- readr::read_tsv("results/degeneracy_null_9999.tsv")
+degeneracy_null_summary <- readr::read_tsv("results/degeneracy_null_summary_9999.tsv")
+degeneracy_pairs_fus <- readr::read_tsv("results/degeneracy_pairs.tsv")
 
-
-superclass_names <- 
-  (
-    metrics %>% 
-      count(superclass) %>% 
-      mutate(names = gsub("(.*)_(.*)", "\\1 \\2", str_to_title(superclass)))
-  )$names
-
-names(superclass_names) <-   (
-  metrics %>% 
-    count(superclass) %>% 
-    mutate(names = gsub("(.*)_(.*)", "\\1 \\2", str_to_title(superclass)))
-)$superclass
-
-
-
-
-fill_manual_pal <-   scale_fill_manual(
-  labels = superclass_names,
-  values = c(
-    "#4477AA", "#EE6677", "#228833", "#CCBB44",
-    "#66CCEE", "lightpink", "#BBBBBB", "#332288",
-    "#44AA99", "slateblue1", "coral1", "#DDCC77",
-    "black", "#88CCEE", "#661100", "#6699CC",
-    "#AA4466", "#004488", "#DDAA33"
-  ),
-  name = "Superclass"
-) 
-
-fill_manual_supp <-   scale_fill_manual(
-  values = c(
-    "lightpink", "#EE6677", 
-    "#66CCEE", "#004488","#332288", 
-    "slateblue1", "#228833", "#44AA99","#53d377", "#DDCC77",
-    "#DDAA33", "#88CCEE", "#661100", "#343434",
-    "#AA4466"
-  ))
-
-
-
-fill_manual_alluvial <-   scale_fill_manual(
-  values = c(
-    "#4477AA", "#EE6677", "#228833", "#661100",
-    "#66CCEE", "lightpink", "#324537", "#332288",
-    "#44AA99", "slateblue1", "coral1", "#DDCC77",
-    "#DDAA33", "#88CCEE", "#888888", "#343434",
-    "#AA4466", "#004488"
-  ))
+source("./scripts/_img_config.R")
 
 umap1 <- 
   umap %>%
@@ -207,14 +164,14 @@ final_layout
 neighbor_plot_1 <- deg |>
   ggplot() +
   aes(y = neighbor_jaccard, x = cosine_similarity, colour = factor(ifelse(direct_edge_a_to_b | direct_edge_b_to_a, 1, 0))) +
-  geom_point(size = 1, alpha = 0.3) +
+  geom_point(size = 2, alpha = 0.3) +
   scale_color_manual(values = c("#53a4fc", "#333333"), labels = c("No direct connection", "Direct connection")) + 
   labs(
     y = "Max(in/out neighbor Jaccard)",
     x = "Perturbation cosine similarity",
     colour = "Direct connection"
   ) +
-  theme_classic(base_size = 30) + 
+  theme_classic(base_size = base_size) + 
   guides(color = guide_legend(override.aes = list(size = 8, alpha = 1)))
 
 
@@ -230,132 +187,57 @@ neighbor_plot_2 <- deg %>%
     label = "Median pair cosine = 0.994",
     hjust = 1.05
   ) + 
-  geom_vline(xintercept = 0.8354, linetype = "dashed", colour = "#333333", linewidth = 1.5) + 
+  geom_vline(xintercept = degeneracy_null_summary$null_median_mean, linetype = "dashed", colour = "#333333", linewidth = 1.5) + 
   annotate(
     geom = "text",
-    x = 0.8354,              
+    x = degeneracy_null_summary$null_median_mean,              
     y = 3000,              
     label = "Median pair cosine null = 0.8354",
     hjust = 1.05
   ) + 
-  theme_classic(base_size = 28) +
+  theme_classic(base_size = base_size) +
   labs(x = "Cosine similarity between nearest neighbor pairs from different neuronal types", y = "Number of unique pairs")
 
 
 
-neighbor_plot_2 / neighbor_plot_1 + 
+
+
+deg_sim_plot <- degeneracy_pairs_fus %>% 
+  summarise(prop_same_dom = sum(same_dom_eff) / length(same_dom_eff), prop_same_sup = sum(same_superclass) / length(same_superclass)) %>% 
+  bind_rows(degeneracy_null_summary %>% 
+              select(null_prop_super, null_prop_domeff) %>% 
+              rename("prop_same_sup" = "null_prop_super",
+                     "prop_same_dom" = "null_prop_domeff")) %>% 
+  bind_cols(tibble(test = c("model", "null"))) %>% 
+  tidyr::pivot_longer(cols = c(prop_same_dom, prop_same_sup),
+                      names_to = "same",
+                      values_to = "value") %>% 
+  ggplot(aes(x = test, y = value, fill = test)) +
+  facet_wrap(~ same, 
+             ncol = 1,
+             labeller = labeller(
+    same = c("prop_same_dom" = "Same dominant effector proportion",
+             "prop_same_sup" = "Same superclass proportion"
+             )
+  )) + 
+  labs(x = "Test", y = "Proportion") + 
+  geom_col(position = "identity") +
+  fill_manual_alluvial + 
+  theme_minimal(base_size = base_size) + 
+  theme(legend.position = "none") + 
+  scale_x_discrete(labels = c(
+      "model" = "Degeneracy model",
+      "null" = "Degeneracy null"
+    )
+    )
+
+
+((neighbor_plot_2 / neighbor_plot_1)) + 
+  patchwork::plot_layout(widths = c(5,2)) +
   patchwork::plot_annotation(tag_levels = "A")
 
 
-
 #Boxplot
-
-
-
-pca_var_p <- pca_var %>% 
-  ggplot(aes(x = pc, y = cumulative)) +
-  geom_point() +
-  geom_vline(xintercept = 53, colour = "red") +
-  theme_minimal(base_size = 25) +
-  labs(x = "PC", y = "Cumulative variance explained") +
-  theme(panel.grid.major = element_line(color = "grey80", linewidth = 0.5)) + 
-  scale_x_continuous(breaks = c(1, seq(10, 90, by = 10), 99)) + 
-  coord_fixed(50)
-
-
-null_pca <- 
-  parallel %>% 
-  ggplot(aes(x = pc)) + 
-  geom_line(
-    aes(y = observed_eigenvalue, colour = "Observed", linetype = "Observed"),
-    linewidth = 1
-  ) +
-  geom_line(
-    aes(y = null_mean, colour = "Null mean", linetype = "Null mean"),
-    linewidth = 1
-  ) +
-  labs(
-    x = "PC",
-    y = "Eigenvalue",
-    colour = "Distribution",
-    linetype = "Distribution"
-  ) +
-  scale_colour_manual(
-    values = c("Observed" = "red", "Null mean" = "blue")
-  ) +
-  scale_linetype_manual(
-    values = c("Observed" = "dashed", "Null mean" = "solid")
-  ) +
-  theme_minimal(base_size = 25) +
-  theme(
-    panel.grid.major = element_line(color = "grey80", linewidth = 0.5)
-  ) +
-  scale_x_continuous(breaks = c(1, seq(10, 90, by = 10), 99)) +
-  geom_vline(xintercept = 53, colour = "black") + 
-  coord_fixed(15000)
-
-
-
-(pca_var_p | null_pca) + 
-  patchwork::plot_annotation(tag_levels = "A") 
-
-sensitivity_pl <- sensitivity %>%  
-  mutate(
-    effector_grouping = gsub("(.*)_(.*)_(.*)", "\\1 \\2 \\3", effector_grouping),
-    scenario = factor(scenario, levels = c("primary", "rho", "synapse_threshold", "effector_taxonomy")),
-    
-    "type" = case_when(
-      scenario == "primary" ~ "primary",
-      scenario == "rho" ~ paste0("Rho: ", rho),
-      scenario == "synapse_threshold" ~ as.character(min_synapses),
-      scenario == "effector_taxonomy" ~ paste0("E", substr(start = 2, stop = stringr::str_length(effector_grouping), x = effector_grouping))
-    ),
-    
-    type = factor(
-      type,
-      levels = c(
-        "primary",
-        paste0("Rho: ", sort(unique(rho[scenario == "rho"]))),
-        as.character(sort(unique(min_synapses[scenario == "synapse_threshold"]))),
-        unique(type[scenario == "effector_taxonomy"])
-      )
-    )
-  ) %>%  
-  tidyr::pivot_longer(
-    cols = c(median_breadth, median_nearest_distinct_type_cosine, pc50),
-    names_to = "test",
-    values_to = "values"
-  ) %>%  
-  ggplot(aes(x = type, y = values, colour = scenario)) +  
-  geom_point() +
-  geom_line(aes(x = type, y = values, group = scenario)) + 
-  facet_grid(
-    test ~ scenario, 
-    scales = "free", 
-    space = "free_x",
-    labeller = labeller(
-      scenario = c(
-        "primary" = "Primary",
-        "rho" = "Rho Sensitivity",
-        "synapse_threshold" = "Synapse Threshold",
-        "effector_taxonomy" = "Effector Grouping"
-      ),
-      test = c(
-        "median_breadth" = "Median Breadth",
-        "median_nearest_distinct_type_cosine" = "Nearest Distinct Cosine",
-        "pc50" = "PC50"
-      )
-    )
-  ) +  
-  scale_colour_manual(values = c("#df1a1a", "#0077af", "#5a32cc", "#1a02cc")) + 
-  theme_minimal(base_size = 25) +  
-  scale_x_discrete(guide = guide_axis(angle = 45)) + 
-  labs(x = "Test", y = "Values") +
-  theme(legend.position = "none",
-        panel.spacing = unit(2, "lines"),
-        panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8)
-        
-  )
 
 
 
@@ -388,12 +270,12 @@ bxplt_comp <- effector_comp_summ %>%
   scale_x_discrete(labels = c(
     "numb" = "High impact",
     "rand" = "Randomly selected"
-    )
-    ) +
+  )
+  ) +
   theme_minimal(base_size = base_size) +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1)
-        ) + 
+  ) + 
   ggpubr::stat_compare_means(
     method = "wilcox.test",
     label = "p.format.signif",
@@ -598,7 +480,7 @@ p_chord <- wrap_elements(full = ~ {
 
 
 
-(((bxplt_comp / boxplot_elb / p_chord) + patchwork::plot_layout(heights = c(1,1,3))) |
+(((bxplt_comp / boxplot_elb) ) |
     (breadth_plt_median /
        breadth_plt_max /
        breadth_plt_min
@@ -606,4 +488,115 @@ p_chord <- wrap_elements(full = ~ {
   patchwork::plot_layout(widths = c(2, 3.5)) + 
   patchwork::plot_annotation(tag_levels =  "A") & 
   theme(plot.tag = element_text(size = 8, face = "bold"))
+
+
+
+
+#Supplementary
+
+
+pca_var_p <- pca_var %>% 
+  ggplot(aes(x = pc, y = cumulative)) +
+  geom_point() +
+  geom_vline(xintercept = 53, colour = "red") +
+  theme_minimal(base_size = 25) +
+  labs(x = "PC", y = "Cumulative variance explained") +
+  theme(panel.grid.major = element_line(color = "grey80", linewidth = 0.5)) + 
+  scale_x_continuous(breaks = c(1, seq(10, 90, by = 10), 99)) + 
+  coord_fixed(50)
+
+
+null_pca <- 
+  parallel %>% 
+  ggplot(aes(x = pc)) + 
+  geom_line(
+    aes(y = observed_eigenvalue, colour = "Observed", linetype = "Observed"),
+    linewidth = 1
+  ) +
+  geom_line(
+    aes(y = null_mean, colour = "Null mean", linetype = "Null mean"),
+    linewidth = 1
+  ) +
+  labs(
+    x = "PC",
+    y = "Eigenvalue",
+    colour = "Distribution",
+    linetype = "Distribution"
+  ) +
+  scale_colour_manual(
+    values = c("Observed" = "red", "Null mean" = "blue")
+  ) +
+  scale_linetype_manual(
+    values = c("Observed" = "dashed", "Null mean" = "solid")
+  ) +
+  theme_minimal(base_size = 25) +
+  theme(
+    panel.grid.major = element_line(color = "grey80", linewidth = 0.5)
+  ) +
+  scale_x_continuous(breaks = c(1, seq(10, 90, by = 10), 99)) +
+  geom_vline(xintercept = 53, colour = "black") + 
+  coord_fixed(15000)
+
+
+
+(pca_var_p | null_pca) + 
+  patchwork::plot_annotation(tag_levels = "A") 
+
+sensitivity_pl <- sensitivity %>%  
+  mutate(
+    effector_grouping = gsub("(.*)_(.*)_(.*)", "\\1 \\2 \\3", effector_grouping),
+    scenario = factor(scenario, levels = c("primary", "rho", "synapse_threshold", "effector_taxonomy")),
+    
+    "type" = case_when(
+      scenario == "primary" ~ "primary",
+      scenario == "rho" ~ paste0("Rho: ", rho),
+      scenario == "synapse_threshold" ~ as.character(min_synapses),
+      scenario == "effector_taxonomy" ~ paste0("E", substr(start = 2, stop = stringr::str_length(effector_grouping), x = effector_grouping))
+    ),
+    
+    type = factor(
+      type,
+      levels = c(
+        "primary",
+        paste0("Rho: ", sort(unique(rho[scenario == "rho"]))),
+        as.character(sort(unique(min_synapses[scenario == "synapse_threshold"]))),
+        unique(type[scenario == "effector_taxonomy"])
+      )
+    )
+  ) %>%  
+  tidyr::pivot_longer(
+    cols = c(median_breadth, median_nearest_distinct_type_cosine, pc50),
+    names_to = "test",
+    values_to = "values"
+  ) %>%  
+  ggplot(aes(x = type, y = values, colour = scenario)) +  
+  geom_point() +
+  geom_line(aes(x = type, y = values, group = scenario)) + 
+  facet_grid(
+    test ~ scenario, 
+    scales = "free", 
+    space = "free_x",
+    labeller = labeller(
+      scenario = c(
+        "primary" = "Primary",
+        "rho" = "Rho Sensitivity",
+        "synapse_threshold" = "Synapse Threshold",
+        "effector_taxonomy" = "Effector Grouping"
+      ),
+      test = c(
+        "median_breadth" = "Median Breadth",
+        "median_nearest_distinct_type_cosine" = "Nearest Distinct Cosine",
+        "pc50" = "PC50"
+      )
+    )
+  ) +  
+  scale_colour_manual(values = c("#df1a1a", "#0077af", "#5a32cc", "#1a02cc")) + 
+  theme_minimal(base_size = 25) +  
+  scale_x_discrete(guide = guide_axis(angle = 45)) + 
+  labs(x = "Test", y = "Values") +
+  theme(legend.position = "none",
+        panel.spacing = unit(2, "lines"),
+        panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8)
+        
+  )
 
