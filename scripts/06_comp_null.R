@@ -268,3 +268,5 @@ degeneracy_null_summary$permutation_p_one_sided_jacc_in
 mean(degeneracy_null$median_nearest_distinct_type_cosine)
 
 write_tsv(degeneracy_null, "./degeneracy_null_9999.tsv")
+write_tsv(degeneracy_null_summary, "./results/degeneracy_null_summary_9999.tsv")
+
