@@ -1,3 +1,5 @@
+source("./scripts/_renv.R")
+
 suppressPackageStartupMessages({
   library(dplyr)
   library(purrr)
