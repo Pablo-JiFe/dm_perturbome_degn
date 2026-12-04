@@ -1,4 +1,3 @@
-setwd("./mosca_complement")
 
 if(!(system.file(package = "renv")) == ""){
   print("Renv_installed")
@@ -14,6 +13,5 @@ if(!(system.file(package = "renv")) == ""){
 renv::activate(Y)
 
 "REstoring_renv"
-setwd("./mosca_complement/")
 
 renv::restore(lockfile = "./renv.lock", Y)
