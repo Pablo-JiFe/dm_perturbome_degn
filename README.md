@@ -13,8 +13,8 @@ It:
 
 ## Usage
 
-1. For the packages:
-  1.1 - Install renv:  ```install.packaged("renv")```
+1. For the packages: \
+  1.1 - Install renv:  ```install.packaged("renv")``` \
   1.2 - Install packages: ```renv::activate()``` and ```renv::restore()```
 2. In `scripts/_config.R` change line 4 to number of desired cores that will be used in `scripts/05_com_null.R` and `scripts/07_02del_source.R`. If no change is made it automates to use 1 core.
 3. Run script: ```bash run_all.sh```
