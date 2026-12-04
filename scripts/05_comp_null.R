@@ -207,6 +207,7 @@ degeneracy_null_summary <- tibble(
   n_sources = null_n,
   permutations = n_perm,
   observed_median = median(degeneracy_pairs_fus$cosine_similarity),
+
   observed_dir_con = 1 - structural_summary$fraction_no_direct_edge,
   observed_jaccard_out = structural_summary$median_out_neighbor_jaccard,
   observed_jaccard_in = structural_summary$median_in_neighbor_jaccard,
@@ -235,6 +236,7 @@ degeneracy_null_summary <- tibble(
     )
   ) / (1 + n_perm),
 
+
   permutation_p_one_sided_con = (
     1 + sum(
       degeneracy_null$prop_direct_con >=
@@ -260,10 +262,7 @@ degeneracy_null_summary <- tibble(
   p_value_chi_same_dom = chisq.test(chi_table_same_dom)$p.value,
 
   p_value_chi_same_super = chisq.test(chi_table_same_superclass)$p.value
-
-
 )
-
 
 
 write_tsv(degeneracy_null, "./results/degeneracy_null_9999.tsv")
