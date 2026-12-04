@@ -2,6 +2,7 @@
 set -euo pipefail
 
 scripts=(
+  scripts/00_download.R
   scripts/00_sanity.R
   scripts/01_prepare.R
   scripts/02_perturbome.R
