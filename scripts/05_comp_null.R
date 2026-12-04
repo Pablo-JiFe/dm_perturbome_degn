@@ -202,9 +202,12 @@ chi_table_same_superclass <-
     row.names = c("Observed", "Null")
   )
 
+# Use the replicates actually present (degeneracy_null may come from file)
+n_perm <- nrow(degeneracy_null)
+
 degeneracy_null_summary <- tibble(
   n_sources = null_n,
-  permutations = DEGENERACY_PERMUTATIONS,
+  permutations = n_perm,
   observed_median = observed_null_median,
   observed_dir_con = 1 - structural_summary$fraction_no_direct_edge,
   observed_jaccard_out = structural_summary$median_out_neighbor_jaccard,
@@ -230,33 +233,33 @@ degeneracy_null_summary <- tibble(
       degeneracy_null$median_nearest_distinct_type_cosine >=
         observed_null_median
     )
-  ) / (1 + DEGENERACY_PERMUTATIONS),
+  ) / (1 + n_perm),
   
   permutation_p_one_sided_con = (
     1 + sum(
       degeneracy_null$prop_direct_con >=
         1 - structural_summary$fraction_no_direct_edge
     )
-  ) / (1 + DEGENERACY_PERMUTATIONS),
+  ) / (1 + n_perm),
   
   permutation_p_one_sided_jacc_in = (
     1 + sum(
       degeneracy_null$median_in >=
         structural_summary$median_in_neighbor_jaccard
     )
-  ) / (1 + DEGENERACY_PERMUTATIONS),
+  ) / (1 + n_perm),
   
   permutation_p_one_sided_jacc_out = (
     1 + sum(
-      degeneracy_null$median_in >=
+      degeneracy_null$median_out >=
         structural_summary$median_out_neighbor_jaccard
     )
-  ) / (1 + DEGENERACY_PERMUTATIONS),
+  ) / (1 + n_perm),
   
   
-  p_value_chi_same_dom <- chisq.test(chi_table_same_dom)$p.value,
+  p_value_chi_same_dom = chisq.test(chi_table_same_dom)$p.value,
   
-  p_value_chi_same_super <- chisq.test(chi_table_same_superclass)$p.value
+  p_value_chi_same_super = chisq.test(chi_table_same_superclass)$p.value
   
   
   
@@ -267,6 +270,6 @@ degeneracy_null_summary$permutation_p_one_sided_jacc_in
 
 mean(degeneracy_null$median_nearest_distinct_type_cosine)
 
-write_tsv(degeneracy_null, "./degeneracy_null_9999.tsv")
+write_tsv(degeneracy_null, "./results/degeneracy_null_9999.tsv")
 write_tsv(degeneracy_null_summary, "./results/degeneracy_null_summary_9999.tsv")
 
