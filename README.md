@@ -2,10 +2,9 @@
 
 ## Objective
 
-This repository studies degeneracy in the *Drosophila* connectome: distinct neuron types
-whose perturbation produces nearly identical influence signatures on effector groups.
+This repository studies degeneracy in the *Drosophila* connectome: distinct neuron types whose perturbation produces nearly identical influence signatures on effector groups.
 It:
-
+ *falta decir que otras cosas hace*
 - tests whether observed degeneracy exceeds a permutation null (9,999 permutations);
 - measures whether degenerate pairs diverge structurally (in/out-neighbour overlap, direct edges);
 - relates degeneracy to source breadth;
@@ -14,6 +13,11 @@ It:
 ## Usage
 
 1. For the packages: \
+*falta explicar como clonar el repositorio
+* falta decir que es requisito tener R y RStudio (indicar version de cada uno)
+*indicar que se corre desde Rsutio
+*respetar el estilo de los numeros de abajo 
+
   1.1 - Install renv:  ```install.packaged("renv")``` \
   1.2 - Install packages: ```renv::activate()``` and ```renv::restore()```
 2. In `scripts/_config.R` change line 4 to number of desired cores that will be used in `scripts/05_com_null.R` and `scripts/07_02del_source.R`. If no change is made it automates to use 1 core.
