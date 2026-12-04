@@ -18,7 +18,6 @@ meta <- read_parquet("data/derived/unit_meta.parquet")
 metrics <- read_tsv("results/perturbome_metrics.tsv", show_col_types = FALSE)
 pairs <- read_tsv("results/degeneracy_pairs.tsv", show_col_types = FALSE)
 p <- read_parquet("results/perturbome_indirect.parquet")
-degeneracy_null <- readr::read_tsv("results/degeneracy_null_9999.tsv")
 structural_summary <- readr::read_tsv("results/degeneracy_structural_summary.tsv")
 degeneracy_pairs_fus <- readr::read_tsv("results/degeneracy_pairs.tsv")
 
@@ -76,19 +75,19 @@ vertex_index <- setNames(seq_along(vertex_names), vertex_names)
 jaccard_for <- function(a, b, adjacency) {
   ia <- unname(vertex_index[[a]])
   ib <- unname(vertex_index[[b]])
-  
+
   # Check for missing lookups FIRST before subsetting adjacency
   if (is.null(ia) || is.null(ib) || is.na(ia) || is.na(ib)) {
     warning(sprintf("Vertex lookup failed for: %s or %s", a, b))
     return(NA_real_)
   }
-  
+
   na <- as.integer(adjacency[[ia]])
   nb <- as.integer(adjacency[[ib]])
-  
+
   union_n <- length(union(na, nb))
   if (union_n == 0L) return(0)
-  
+
   length(intersect(na, nb)) / union_n
 }
 
@@ -103,28 +102,24 @@ edge_key_set <- unique(edge_keys)
 # nearest-neighbour selection effect rather than comparing a maximum to random
 # single pairs. A fixed random subset keeps this paper-grade check tractable.
 
-
+cores <- min(select_cores, detectCores() - 1L)
 null_n <- min(DEGENERACY_NULL_SAMPLE, nrow(prob_active))
 null_ids <- sample(seq_len(nrow(prob_active)), null_n, replace = FALSE)
 prob_null_base <- prob_active[null_ids, , drop = FALSE]
 sources_null <- sources_active[null_ids]
 
-observed_null_subset <- nearest_distinct_type(
-  prob_null_base, sources_null, meta
-)$nearest_cosine
-observed_null_median <- median(observed_null_subset, na.rm = TRUE)
+plan(multisession, workers = cores)
 
-
-degeneracy_null <- map_dfr(seq_len(DEGENERACY_PERMUTATIONS), function(b) {
+degeneracy_null <- future_map_dfr(seq_len(DEGENERACY_PERMUTATIONS), function(b) {
   permuted <- vapply(
     seq_len(ncol(prob_null_base)),
     \(j) sample(prob_null_base[, j], replace = FALSE),
     numeric(nrow(prob_null_base))
   )
   permuted <- permuted / pmax(rowSums(permuted), .Machine$double.eps)
-  
+
   nn_null <- nearest_distinct_type(permuted, sources_null, meta)
-  
+
   same_dom_eff <-
     tibble(
       source = nn_null$source,
@@ -152,12 +147,12 @@ degeneracy_null <- map_dfr(seq_len(DEGENERACY_PERMUTATIONS), function(b) {
              \(a, b) jaccard_for(a, b, in_adj)
            )
     )
-  
+
   same_dom_eff_quant <- sum(same_dom_eff$same_dom_eff, na.rm = TRUE)
   direct_con <- sum(ifelse(same_dom_eff$direct_edge_a_to_b | same_dom_eff$direct_edge_b_to_a, TRUE, FALSE))
   superclass_similarity <- sum(same_dom_eff$superclass_similarity, na.rm = TRUE)
   n_valid <- sum(!is.na(same_dom_eff$same_dom_eff))
-  
+
   tibble(
     replicate = b,
     median_nearest_distinct_type_cosine = median(
@@ -179,38 +174,45 @@ degeneracy_null <- map_dfr(seq_len(DEGENERACY_PERMUTATIONS), function(b) {
     q95_out = quantile(same_dom_eff$out_neighbor_jaccard, 0.95, na.rm = TRUE),
     mean_in = mean(same_dom_eff$in_neighbor_jaccard, na.rm = TRUE),
     q95_in = quantile(same_dom_eff$in_neighbor_jaccard, 0.95, na.rm = TRUE)
-    
-    
-    
+
+
+
   )
-})
+}, .options = furrr_options(seed = TRUE))
+
+
+plan(sequential)
 
 
 
 
-chi_table_same_dom <- 
+chi_table_same_dom <-
   data.frame(
     true = c(sum(degeneracy_pairs_fus$same_dom_eff), sum(degeneracy_null$same_dom_eff_quant)),
     false = c(sum(!degeneracy_pairs_fus$same_dom_eff), sum(degeneracy_null$n_valid - degeneracy_null$same_dom_eff_quant)),
     row.names = c("Observed", "Null")
   )
 
-chi_table_same_superclass <- 
+chi_table_same_superclass <-
   data.frame(
     true = c(sum(degeneracy_pairs_fus$same_superclass), sum(degeneracy_null$superclass_similarity)),
     false = c(sum(!degeneracy_pairs_fus$same_superclass), sum(degeneracy_null$n_valid - degeneracy_null$superclass_similarity)),
     row.names = c("Observed", "Null")
   )
 
+n_perm <- nrow(degeneracy_null)
+
+
 degeneracy_null_summary <- tibble(
   n_sources = null_n,
-  permutations = DEGENERACY_PERMUTATIONS,
-  observed_median = observed_null_median,
+  permutations = n_perm,
+  observed_median = median(degeneracy_pairs_fus$cosine_similarity),
   observed_dir_con = 1 - structural_summary$fraction_no_direct_edge,
   observed_jaccard_out = structural_summary$median_out_neighbor_jaccard,
   observed_jaccard_in = structural_summary$median_in_neighbor_jaccard,
   observed_super_sim = sum(degeneracy_pairs_fus$same_superclass) / length(degeneracy_pairs_fus$same_superclass),
   observed_domeff_sim = sum(degeneracy_pairs_fus$same_dom_eff) / length(degeneracy_pairs_fus$same_dom_eff),
+  observed_prop_same_con = 1 - structural_summary$fraction_no_direct_edge,
   null_median_mean = mean(
     degeneracy_null$median_nearest_distinct_type_cosine
   ),
@@ -220,53 +222,50 @@ degeneracy_null_summary <- tibble(
   null_dir_con_mean = mean(
     degeneracy_null$prop_direct_con
   ),
-  null_jacc_out_mean = mean(degeneracy_null$median_out),
-  null_jacc_in_mean = mean(degeneracy_null$median_in),
+  null_jacc_out_median = median(degeneracy_null$median_out),
+  null_jacc_in_median = median(degeneracy_null$median_in),
   null_prop_super = sum(degeneracy_null$superclass_similarity) / sum(degeneracy_null$n_valid),
   null_prop_domeff = sum(degeneracy_null$same_dom_eff_quant) / sum(degeneracy_null$n_valid),
-  
+  null_prop_dir_con = median(degeneracy_null$prop_direct_con),
+
   permutation_p_one_sided = (
     1 + sum(
       degeneracy_null$median_nearest_distinct_type_cosine >=
         observed_null_median
     )
-  ) / (1 + DEGENERACY_PERMUTATIONS),
-  
+  ) / (1 + n_perm),
+
   permutation_p_one_sided_con = (
     1 + sum(
       degeneracy_null$prop_direct_con >=
         1 - structural_summary$fraction_no_direct_edge
     )
-  ) / (1 + DEGENERACY_PERMUTATIONS),
-  
+  ) / (1 + n_perm),
+
   permutation_p_one_sided_jacc_in = (
     1 + sum(
       degeneracy_null$median_in >=
         structural_summary$median_in_neighbor_jaccard
     )
-  ) / (1 + DEGENERACY_PERMUTATIONS),
-  
+  ) / (1 + n_perm),
+
   permutation_p_one_sided_jacc_out = (
     1 + sum(
-      degeneracy_null$median_in >=
+      degeneracy_null$median_out >=
         structural_summary$median_out_neighbor_jaccard
     )
-  ) / (1 + DEGENERACY_PERMUTATIONS),
-  
-  
-  p_value_chi_same_dom <- chisq.test(chi_table_same_dom)$p.value,
-  
-  p_value_chi_same_super <- chisq.test(chi_table_same_superclass)$p.value
-  
-  
-  
-  
+  ) / (1 + n_perm),
+
+
+  p_value_chi_same_dom = chisq.test(chi_table_same_dom)$p.value,
+
+  p_value_chi_same_super = chisq.test(chi_table_same_superclass)$p.value
+
+
 )
 
-degeneracy_null_summary$permutation_p_one_sided_jacc_in
 
-mean(degeneracy_null$median_nearest_distinct_type_cosine)
 
-write_tsv(degeneracy_null, "./degeneracy_null_9999.tsv")
+write_tsv(degeneracy_null, "./results/degeneracy_null_9999.tsv")
 write_tsv(degeneracy_null_summary, "./results/degeneracy_null_summary_9999.tsv")
 

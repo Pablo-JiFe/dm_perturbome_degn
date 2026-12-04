@@ -1,6 +1,8 @@
 # Global analysis constants. Environment variables can override the expensive
 # permutation counts without changing the committed analysis definition.
 
+select_cores <- 1
+
 RNG_SEED <- 1L
 
 PRIMARY_MIN_SYNAPSES <- 5L
