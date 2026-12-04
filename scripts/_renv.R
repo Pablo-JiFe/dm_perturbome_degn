@@ -10,8 +10,8 @@ if(!(system.file(package = "renv")) == ""){
 
 "Activating_renv"
 
-renv::activate(Y)
+renv::activate()
 
 "REstoring_renv"
 
-renv::restore(lockfile = "./renv.lock", Y)
+renv::restore(lockfile = "./renv.lock", prompt = FALSE)
