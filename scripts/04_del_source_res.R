@@ -5,9 +5,13 @@ library(tidyr)
 library(ggplot2)
 library(ggrepel)
 library(ggalluvial)
+library(cowplot)
 
 effector_comp <- readRDS("./results/effector_loss_dom_40.RDS")
-sources_to_del_data <- readRDS("results/source_to_del_data.RDS")
+# Keep only the columns written by 02_sources_to_del.R: this script adds the rest
+# and overwrites the same file, so it must not rely on columns from a previous run
+sources_to_del_data <- readRDS("results/source_to_del_data.RDS") %>%
+  select(dominant_source, n, median, superclass, dominant_effector)
 metrics <- readr::read_tsv("results/perturbome_metrics.tsv")
 eff_metr <- readRDS("results/dom_source.RDS")
 
@@ -86,13 +90,13 @@ res <- find_elbow(x = effector_comp_summ_sel$rank_median_l, y = effector_comp_su
 
 
 
-effector_comp_summ_sel %>% 
+supplementary_4 <- effector_comp_summ_sel %>% 
   ggplot(aes(x = rank_median_l, y  = accumulated_median)) + 
   geom_line() + 
   geom_text_repel(
     data = subset(effector_comp_summ_sel, rank_median_l <= res$optimal ),
     aes(label = source, x = rank_median_l, y = accumulated_median),
-    size = 3,
+    size = 5,
     vjust = -2,
     hjust = 1.5,
     segment.color = "gray50",     
@@ -100,12 +104,18 @@ effector_comp_summ_sel %>%
     segment.alpha = 0.7,          
     min.segment.length = 0        
   ) + 
-  geom_point(aes(x = rank_median_l, y  = accumulated_median)) + 
+  geom_point(aes(x = rank_median_l, y  = accumulated_median), size = 3) + 
   annotate("segment", x = min(effector_comp_summ_sel$rank_median_l), y = min(effector_comp_summ_sel$accumulated_median), xend = max(effector_comp_summ_sel$rank_median_l), yend = max(effector_comp_summ_sel$accumulated_median), color = "red", linewidth = 1) + 
-  annotate("point", x = res$optimal, y = effector_comp_summ_sel$accumulated_median[effector_comp_summ_sel$rank_median_l == res$optimal], size = 4, colour = "red") +
+  annotate("point", x = res$optimal, y = effector_comp_summ_sel$accumulated_median[effector_comp_summ_sel$rank_median_l == res$optimal], size = 6, colour = "red") +
   scale_x_continuous(breaks = seq(0, 140, by = 5)) + 
-  theme_minimal(base_size = 25) + 
+  theme_cowplot(font_size = 25) + 
   labs( x = "Rank", y = "Accumulated median loss")
+
+supplementary_4
+
+dir.create("plots", showWarnings = FALSE)
+ggsave("plots/supplementary_4.jpeg", supplementary_4, width = 20, height = 10, dpi = 300, bg = "white", device = "jpeg", quality = 95)
+ggsave("plots/supplementary_4.pdf", supplementary_4, width = 20, height = 10, dpi = 300, bg = "white", device = cairo_pdf)
 
 
 
