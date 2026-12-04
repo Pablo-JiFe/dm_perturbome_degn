@@ -8,7 +8,7 @@ library(cowplot)
 library(gridExtra)
 library(grid)
 library(ggalluvial)
-library(forcats) 
+library(forcats)
 library(stringr)
 library(scales)
 library(ggpubr)
@@ -35,14 +35,14 @@ degeneracy_pairs_fus <- readr::read_tsv("results/degeneracy_pairs.tsv")
 
 source("./scripts/_img_config.R")
 
-umap1 <- 
+umap1 <-
   umap %>%
   ggplot(aes(
     x = UMAP1,
     y = UMAP2,
     fill = breadth
   )) +
-  paletteer::scale_fill_paletteer_c("ggthemes::Purple") + 
+  paletteer::scale_fill_paletteer_c("ggthemes::Purple") +
   geom_point(shape = 21,
              size = 5,
              color = "black",
@@ -64,7 +64,7 @@ umap1 <-
   )
 
 
-umap2 <- 
+umap2 <-
   umap %>%
   mutate(superclass = factor(superclass, levels = superclass_order)) %>%
   ggplot(aes(
@@ -120,22 +120,22 @@ umap_legend <- get_legend(umap2)
 
 
 
-plot1_3 <- umap %>% 
+plot1_3 <- umap %>%
   mutate(superclass = factor(superclass, levels = superclass_order)) %>%
-  ggplot(aes(y = breadth, x = superclass, fill = superclass)) + 
-  geom_violin(scale = "width", linewidth = 0.4) + 
-  stat_summary(fun = median, geom = "point", size = 3, colour = "black") + 
+  ggplot(aes(y = breadth, x = superclass, fill = superclass)) +
+  geom_violin(scale = "width", linewidth = 0.4) +
+  stat_summary(fun = median, geom = "point", size = 3, colour = "black") +
   theme_cowplot(font_size = 25) +
   fill_manual_pal +
   theme(
     axis.text.x = element_blank(),
     axis.ticks.x = element_blank(),
     legend.position = "none"
-  ) + 
+  ) +
   labs(
     x = NULL,
     y = "Breadth"
-  ) 
+  )
 
 umap1_tag <- umap1 +
   labs(tag = "A") +
@@ -161,38 +161,38 @@ neighbor_plot_1 <- deg |>
   ggplot() +
   aes(y = neighbor_jaccard, x = cosine_similarity, colour = factor(ifelse(direct_edge_a_to_b | direct_edge_b_to_a, 1, 0))) +
   geom_point(size = 2, alpha = 0.3) +
-  scale_color_manual(values = c("#4477AA", "#333333"), labels = c("No direct connection", "Direct connection")) + 
+  scale_color_manual(values = c("#4477AA", "#333333"), labels = c("No direct connection", "Direct connection")) +
   labs(
     y = "Max(in/out neighbor Jaccard)",
     x = "Perturbation cosine similarity",
     colour = "Direct connection"
   ) +
-  theme_classic(base_size = base_size) + 
+  theme_classic(base_size = base_size) +
   guides(color = guide_legend(override.aes = list(size = 8, alpha = 1)))
 
 
 
-neighbor_plot_2 <- deg %>% 
-  ggplot(aes(x = cosine_similarity)) + 
+neighbor_plot_2 <- deg %>%
+  ggplot(aes(x = cosine_similarity)) +
   geom_histogram(binwidth = 0.005, fill = "#4477AA", colour = "white") +
-  geom_vline(xintercept = median(deg$cosine_similarity), linetype = "dashed", colour = "#982222", linewidth = 1.5) + 
+  geom_vline(xintercept = median(deg$cosine_similarity), linetype = "dashed", colour = "#982222", linewidth = 1.5) +
   annotate(
     geom = "text",
-    x = median(deg$cosine_similarity),              
-    y = 2500,              
+    x = median(deg$cosine_similarity),
+    y = 2500,
     label = "Median pair cosine\n= 0.994",
     hjust = 1.05,
     size = 6
-  ) + 
-  geom_vline(xintercept = degeneracy_null_summary$null_median_mean, linetype = "dashed", colour = "#333333", linewidth = 1.5) + 
+  ) +
+  geom_vline(xintercept = degeneracy_null_summary$null_median_mean, linetype = "dashed", colour = "#333333", linewidth = 1.5) +
   annotate(
     geom = "text",
-    x = degeneracy_null_summary$null_median_mean,              
-    y = 3000,              
+    x = degeneracy_null_summary$null_median_mean,
+    y = 3000,
     label = "Median pair cosine null = 0.8354",
     hjust = 1.05,
     size = 6
-  ) + 
+  ) +
   theme_classic(base_size = base_size) +
   labs(x = "Cosine similarity between nearest neighbor pairs from different neuronal types", y = "Number of unique pairs")
 
@@ -301,7 +301,7 @@ bxplt_comp <- effector_comp_summ %>%
   theme(legend.position = "none",
         axis.text.x = element_blank(),
         axis.ticks.x = element_blank()
-  ) + 
+  ) +
   ggpubr::stat_compare_means(
     method = "wilcox.test",
     label = "p.format.signif",
@@ -365,11 +365,11 @@ condition_colours <- scale_color_manual(values = c("#334499", "#994433"), labels
 
 condition_legend <- guides(colour = guide_legend(override.aes = list(size = 6)))
 
-breadth_plt_median <- effector_comp_jit %>% 
-  ggplot(aes(x = breadth_jit, y = median_loss, colour = condition)) + 
+breadth_plt_median <- effector_comp_jit %>%
+  ggplot(aes(x = breadth_jit, y = median_loss, colour = condition)) +
   geom_point(size = 2.5) +
-  theme_cowplot(font_size = base_size) + 
-  labs(x = "Breadth", y = "Median loss", colour = "Condition") + 
+  theme_cowplot(font_size = base_size) +
+  labs(x = "Breadth", y = "Median loss", colour = "Condition") +
   condition_colours +
   condition_legend +
   ggrepel::geom_text_repel(
@@ -380,18 +380,18 @@ breadth_plt_median <- effector_comp_jit %>%
     seed = 1,
     vjust = -4.2,
     hjust = 0.5,
-    segment.color = "gray",     
-    segment.size = 1.1,           
-    segment.alpha = 0.7,          
+    segment.color = "gray",
+    segment.size = 1.1,
+    segment.alpha = 0.7,
     min.segment.length = 0,
     show.legend = FALSE
   )
 
-breadth_plt_max <- effector_comp_jit %>% 
-  ggplot(aes(x = breadth_jit, y = max_loss, colour = condition)) + 
+breadth_plt_max <- effector_comp_jit %>%
+  ggplot(aes(x = breadth_jit, y = max_loss, colour = condition)) +
   geom_point(size = 2.5) +
-  theme_cowplot(font_size = base_size) + 
-  labs(x = "Breadth", y = "Maximum loss", colour = "Condition") + 
+  theme_cowplot(font_size = base_size) +
+  labs(x = "Breadth", y = "Maximum loss", colour = "Condition") +
   condition_colours +
   condition_legend +
   ggrepel::geom_text_repel(
@@ -402,19 +402,19 @@ breadth_plt_max <- effector_comp_jit %>%
     seed = 1,
     vjust = -4.2,
     hjust = 0.5,
-    segment.color = "gray",     
-    segment.size = 1.1,           
-    segment.alpha = 0.7,          
+    segment.color = "gray",
+    segment.size = 1.1,
+    segment.alpha = 0.7,
     min.segment.length = 0,
     show.legend = FALSE
-  ) 
+  )
 
 
-breadth_plt_min <- effector_comp_jit %>% 
-  ggplot(aes(x = breadth_jit, y = min_loss, colour = condition)) + 
+breadth_plt_min <- effector_comp_jit %>%
+  ggplot(aes(x = breadth_jit, y = min_loss, colour = condition)) +
   geom_point(size = 2.5) +
-  theme_cowplot(font_size = base_size) + 
-  labs(x = "Breadth", y = "Min loss", colour = "Condition") + 
+  theme_cowplot(font_size = base_size) +
+  labs(x = "Breadth", y = "Min loss", colour = "Condition") +
   condition_colours +
   condition_legend +
   ggrepel::geom_text_repel(
@@ -425,12 +425,12 @@ breadth_plt_min <- effector_comp_jit %>%
     seed = 1,
     vjust = -4.2,
     hjust = 0.5,
-    segment.color = "gray",     
-    segment.size = 1.1,           
-    segment.alpha = 0.7,          
+    segment.color = "gray",
+    segment.size = 1.1,
+    segment.alpha = 0.7,
     min.segment.length = 0,
     show.legend = FALSE
-  ) 
+  )
 
 
 
@@ -439,15 +439,15 @@ median_eff <- (sources_to_del_data %>% arrange(desc(median_loss)))$dominant_sour
 max_eff <- (sources_to_del_data %>% arrange(desc(max_loss)))$dominant_source[1:3]
 source_eff <- eff_metr$dominant_source
 
-links_df <- 
+links_df <-
   effector_comp %>%
   mutate(
     is_dominant = paste(source, effector_group) %in%
       paste(eff_metr$dominant_source, eff_metr$effector)
   )  %>%
-  filter(is_dominant) %>% 
-  select(from = source, to = effector_group, value = absolute_loss) %>% 
-  filter(from %in% c(median_eff, max_eff)) %>% 
+  filter(is_dominant) %>%
+  select(from = source, to = effector_group, value = absolute_loss) %>%
+  filter(from %in% c(median_eff, max_eff)) %>%
   mutate(to = gsub("(.*)_(.*)", "\\1 \\2", str_to_title(to)))
 
 
@@ -459,7 +459,7 @@ p_chord <- wrap_elements(full = ~ {
     track.margin = c(0.01, 0.01),
     cell.padding = c(0.02, 0, 0.02, 0)
   )
-  
+
   chordDiagram(
     x = links_df,
     directional = 1,
@@ -470,7 +470,7 @@ p_chord <- wrap_elements(full = ~ {
     annotationTrack = "grid",
     preAllocateTracks = list(track.height = 0.22)
   )
-  
+
   circos.trackPlotRegion(
     track.index = 1,
     panel.fun = function(x, y) {
@@ -489,7 +489,7 @@ p_chord <- wrap_elements(full = ~ {
     },
     bg.border = NA
   )
-  
+
   circos.clear()
 })
 
@@ -515,7 +515,7 @@ figure_2 <- wrap_plots(
   boxplot_elb + labs(tag = "B"),
   design = figure_2_design
 ) +
-  patchwork::plot_layout(widths = c(2, 2.5), guides = "collect") & 
+  patchwork::plot_layout(widths = c(2, 2.5), guides = "collect") &
   tag_theme
 
 figure_2
@@ -528,19 +528,19 @@ save_figure(figure_2, "figure_2", width = 17, height = 14)
 #Supplementary
 
 
-pca_var_p <- pca_var %>% 
+pca_var_p <- pca_var %>%
   ggplot(aes(x = pc, y = cumulative)) +
   geom_point() +
   geom_vline(xintercept = 53, colour = "red") +
   theme_cowplot(font_size = 25) +
   labs(x = "PC", y = "Cumulative variance\nexplained") +
-  scale_x_continuous(breaks = c(1, seq(10, 90, by = 10), 99)) + 
+  scale_x_continuous(breaks = c(1, seq(10, 90, by = 10), 99)) +
   coord_fixed(50)
 
 
-null_pca <- 
-  parallel %>% 
-  ggplot(aes(x = pc)) + 
+null_pca <-
+  parallel %>%
+  ggplot(aes(x = pc)) +
   geom_line(
     aes(y = observed_eigenvalue, colour = "Observed", linetype = "Observed"),
     linewidth = 1
@@ -563,12 +563,12 @@ null_pca <-
   ) +
   theme_cowplot(font_size = 25) +
   scale_x_continuous(breaks = c(1, seq(10, 90, by = 10), 99)) +
-  geom_vline(xintercept = 53, colour = "black") + 
+  geom_vline(xintercept = 53, colour = "black") +
   coord_fixed(15000)
 
 
 
-supplementary_1 <- (pca_var_p | null_pca) + 
+supplementary_1 <- (pca_var_p | null_pca) +
   patchwork::plot_annotation(tag_levels = "A") &
   tag_theme &
   # tag in its own margin so it doesn't sit on the y-axis title
@@ -578,18 +578,18 @@ supplementary_1
 
 save_figure(supplementary_1, "supplementary_1", width = 20, height = 5)
 
-sensitivity_pl <- sensitivity %>%  
+sensitivity_pl <- sensitivity %>%
   mutate(
     effector_grouping = gsub("(.*)_(.*)_(.*)", "\\1 \\2 \\3", effector_grouping),
     scenario = factor(scenario, levels = c("primary", "rho", "synapse_threshold", "effector_taxonomy")),
-    
+
     "type" = case_when(
       scenario == "primary" ~ "primary",
       scenario == "rho" ~ paste0("Rho: ", rho),
       scenario == "synapse_threshold" ~ as.character(min_synapses),
       scenario == "effector_taxonomy" ~ paste0("E", substr(start = 2, stop = stringr::str_length(effector_grouping), x = effector_grouping))
     ),
-    
+
     type = factor(
       type,
       levels = c(
@@ -599,18 +599,18 @@ sensitivity_pl <- sensitivity %>%
         unique(type[scenario == "effector_taxonomy"])
       )
     )
-  ) %>%  
+  ) %>%
   tidyr::pivot_longer(
     cols = c(median_breadth, median_nearest_distinct_type_cosine, pc50),
     names_to = "test",
     values_to = "values"
-  ) %>%  
-  ggplot(aes(x = type, y = values, colour = scenario)) +  
+  ) %>%
+  ggplot(aes(x = type, y = values, colour = scenario)) +
   geom_point(size = 5) +
-  geom_line(aes(x = type, y = values, group = scenario)) + 
+  geom_line(aes(x = type, y = values, group = scenario)) +
   facet_grid(
-    test ~ scenario, 
-    scales = "free", 
+    test ~ scenario,
+    scales = "free",
     space = "free_x",
     labeller = labeller(
       scenario = c(
@@ -625,15 +625,15 @@ sensitivity_pl <- sensitivity %>%
         "pc50" = "PC50"
       )
     )
-  ) +  
-  scale_colour_manual(values = c("#df1a1a", "#0077af", "#5a32cc", "#1a02cc")) + 
-  theme_minimal(base_size = 25) +  
-  scale_x_discrete(guide = guide_axis(angle = 45)) + 
+  ) +
+  scale_colour_manual(values = c("#df1a1a", "#0077af", "#5a32cc", "#1a02cc")) +
+  theme_minimal(base_size = 25) +
+  scale_x_discrete(guide = guide_axis(angle = 45)) +
   labs(x = NULL, y = NULL) +
   theme(legend.position = "none",
         panel.spacing = unit(2, "lines"),
         panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8)
-        
+
   )
 
 sensitivity_pl
