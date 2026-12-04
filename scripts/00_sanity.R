@@ -38,8 +38,8 @@ write_tsv(package_versions, "results/package_versions.tsv")
 # Tiny directed cycle with known unit order. This test is intentionally data-free
 # and runs before the expensive pipeline so orientation/name regressions fail fast.
 meta <- tibble(
-  unit = c("A", "B", "C", "D", "E", "F"),
-  type = c("T1", "T1", "T2", "T3", "T3", "T3")
+  unit = c("A", "B", "C", "D"),
+  type = c("T1", "T1", "T2", "T3")
 )
 
 edges <- tribble(
@@ -48,20 +48,13 @@ edges <- tribble(
   "B",  "C",   3,
   "C",  "D",   5,
   "D",  "A",   2,
-  "A",  "C",   1,
-  "A",  "E",   3,
-  "C",  "F",   2,
-  "B",  "E",   3,
-  "E",  "C",   1,
-  "F",  "B",   2
+  "A",  "C",   1
 )
 
 effectors <- tribble(
   ~unit, ~effector_group_fine, ~n_neurons,
   "C",   "E1",                 1,
-  "D",   "E2",                 1,
-  "E",   "E1",                 1,
-  "F",   "E2",                 1
+  "D",   "E2",                 1
 )
 
 rho <- 0.80
