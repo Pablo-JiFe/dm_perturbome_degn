@@ -235,7 +235,7 @@ degeneracy_null_summary <- tibble(
   permutation_p_one_sided = (
     1 + sum(
       degeneracy_null$median_nearest_distinct_type_cosine >=
-        observed_null_median
+        median(degeneracy_pairs_fus$cosine_similarity)
     )
   ) / (1 + n_perm),
 
