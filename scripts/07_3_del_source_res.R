@@ -220,6 +220,6 @@ summary_deaffer <-
 
 
 
-write_tsv(summary_deaffer, "results/summary_deaffer.tsv")
-saveRDS(effector_comp_summ, "results/effector_comp_summ.RDS")
-saveRDS(sources_to_del_data, "results/source_to_del_data.RDS")
+write_tsv(summary_deaffer, "./results/summary_deaffer.tsv")
+saveRDS(effector_comp_summ, "./results/effector_comp_summ.RDS")
+saveRDS(sources_to_del_data, "./results/source_to_del_data.RDS")

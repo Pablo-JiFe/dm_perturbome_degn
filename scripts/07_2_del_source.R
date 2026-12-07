@@ -186,4 +186,4 @@ effector_comp_summ %>%
 
 
 
-saveRDS(effector_comp, "effector_loss_dom_40.RDS")
+saveRDS(effector_comp, "./results/effector_loss_dom_40.RDS")
