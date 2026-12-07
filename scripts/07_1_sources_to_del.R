@@ -17,12 +17,12 @@ p <- read_parquet("results/perturbome_indirect.parquet")
 meta <- read_parquet("data/derived/unit_meta.parquet")
 metrics <- read_tsv("results/perturbome_metrics.tsv")
 
-# Singature 
+# Singature
 
 sig <- signature_matrix_from_long(p, source_order = meta$unit)
 X <- sig$X
 
-# Transpose because then normalization will be applied to effectors 
+# Transpose because then normalization will be applied to effectors
 
 X_t <- t(X)
 
@@ -40,7 +40,7 @@ eff_metr <- tibble(
       select(source, dominant_effector) %>%
       rename("dominant_source" = source),
     by  = "dominant_source"
-  ) 
+  )
 
 #group by source to obtain over how many was it the highest evffector
 
@@ -53,11 +53,11 @@ eff_stat <- eff_metr %>%
       rename("dominant_source" = source),
     by  = "dominant_source"
   ) %>%
-  arrange(desc(n)) 
+  arrange(desc(n))
 
 
-# names of top 5 highest effectros for perturbation 
+# names of top 5 highest effectros for perturbation
 
-saveRDS(eff_stat$dominant_source, "results/source_to_del.RDS")
-saveRDS(eff_stat, "results/source_to_del_data.RDS")
-saveRDS(eff_metr, "results/source_to_del_data_full.RDS")
+saveRDS(eff_stat$dominant_source, "./results/source_to_del.RDS")
+saveRDS(eff_stat, "./results/source_to_del_data.RDS")
+saveRDS(eff_metr, "./results/source_to_del_data_full.RDS")
