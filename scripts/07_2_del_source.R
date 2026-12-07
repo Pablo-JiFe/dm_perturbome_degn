@@ -16,7 +16,7 @@ edges <- read_parquet("./data/derived/type_edges.parquet")
 effectors <- read_parquet("./data/derived/effector_membership.parquet")
 metrics <- read_tsv("./results/perturbome_metrics.tsv")
 degeneracy_pairs <- read_tsv("./results/degeneracy_pairs.tsv")
-source_to_del <- readRDS("./results/source_to_del.rds")
+source_to_del <- readRDS("./results/source_to_del.RDS")
 
 
 

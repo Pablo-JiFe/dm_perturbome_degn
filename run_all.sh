@@ -8,8 +8,7 @@ scripts=(
   scripts/02_perturbome.R
   scripts/03_metrics.R
   scripts/04_topology.R
-  scripts/05_comp_null.R
-  scripts/06_materialize_threshold.R
+  scripts/05_comp_null.RR
   scripts/06_sensitivity.R
   scripts/07_1_sources_to_del.R
   scripts/07_2_del_source.R
