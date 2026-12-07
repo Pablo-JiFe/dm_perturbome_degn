@@ -25,7 +25,7 @@ umap <- read_tsv("results/perturbome_umap.tsv", show_col_types = FALSE) |>
 deg <- read_tsv("results/degeneracy_structural.tsv", show_col_types = FALSE) |>
   mutate(neighbor_jaccard = pmax(out_neighbor_jaccard, in_neighbor_jaccard))
 effector_comp_summ <- readRDS("results/effector_comp_summ.RDS")
-eff_metr <- readRDS("results/dom_source.RDS")
+eff_metr <- readRDS("results/source_to_del_data_full.RDS")
 sources_to_del_data <- readRDS("results/source_to_del_data.RDS")
 sensitivity <- readr::read_tsv("results/sensitivity/model_sensitivity.tsv")
 effector_comp <- readRDS("./results/effector_loss_dom_40.RDS")
