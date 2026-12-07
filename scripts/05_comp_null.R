@@ -6,6 +6,7 @@ suppressPackageStartupMessages({
   library(purrr)
   library(readr)
   library(tibble)
+  library(parallel)
 })
 
 source("scripts/_config.R")
