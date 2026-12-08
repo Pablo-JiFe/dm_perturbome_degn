@@ -64,7 +64,7 @@ paper_evidence <- bind_rows(
     value = c(
       summary((metrics$breadth[metrics$active]))[2],
       summary((metrics$breadth[metrics$active]))[3],
-      summary((metrics$breadth[metrics$active]))[4],
+      summary((metrics$breadth[metrics$active]))[5],
 
       breadth_test$p_value[[1L]],
       breadth_test$epsilon_squared[[1L]],
