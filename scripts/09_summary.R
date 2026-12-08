@@ -11,7 +11,6 @@ parallel <- read_tsv("results/perturbome_parallel_analysis.tsv", show_col_types 
 breadth_test <- read_tsv("results/breadth_superclass_test.tsv", show_col_types = FALSE)
 deg <- read_tsv("results/degeneracy_structural_summary.tsv", show_col_types = FALSE)
 deg_null <- read_tsv("results/degeneracy_null_summary_9999.tsv", show_col_types = FALSE)
-topo <- read_tsv("results/topology_model_summary.tsv", show_col_types = FALSE)
 sens <- read_tsv("results/sensitivity/model_sensitivity.tsv", show_col_types = FALSE)
 metrics <- read_tsv("results/perturbome_metrics.tsv", show_col_types = FALSE)
 pairwise_breadth <- readr::read_tsv("results/breadth_superclass_pairwise.tsv")
@@ -53,6 +52,9 @@ paper_evidence <- bind_rows(
   tibble(
     section = "specialist_generalist",
     statistic = c(
+      "breadth_1q",
+      "median_breadth",
+      "breadth_3q",
       "kruskal_p",
       "epsilon_squared",
       "superclass_median_breadth_range",
@@ -60,6 +62,10 @@ paper_evidence <- bind_rows(
       "n_significant_wilcox"
     ),
     value = c(
+      summary((metrics$breadth[metrics$active]))[2],
+      summary((metrics$breadth[metrics$active]))[3],
+      summary((metrics$breadth[metrics$active]))[4],
+
       breadth_test$p_value[[1L]],
       breadth_test$epsilon_squared[[1L]],
       breadth_test$median_range[[1L]],
@@ -112,7 +118,7 @@ paper_evidence <- bind_rows(
   ),
   tibble(
     section = "deafferentation",
-    satistic = c(
+    statistic = c(
       paste0(summary_deaffer$join, "_wil_padj"),
       paste0(summary_deaffer$join, "_rank_bis")
     ),
