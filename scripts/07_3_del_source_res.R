@@ -13,7 +13,7 @@ effector_comp <- readRDS("./results/effector_loss_dom_40.RDS")
 sources_to_del_data <- readRDS("results/source_to_del_data.RDS") %>%
   select(dominant_source, n, median, superclass, dominant_effector)
 metrics <- readr::read_tsv("results/perturbome_metrics.tsv")
-eff_metr <- readRDS("results/dom_source.RDS")
+eff_metr <- readRDS("results/source_to_del_data_full.RDS")
 
 
 # Obtain median of each perturbed source
