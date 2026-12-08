@@ -13,6 +13,7 @@ library(stringr)
 library(scales)
 library(ggpubr)
 library(circlize)
+library(ggthemes)
 
 dir.create("plots", showWarnings = FALSE)
 

@@ -6,6 +6,9 @@ library(ggplot2)
 library(ggrepel)
 library(ggalluvial)
 library(cowplot)
+library(readr)
+library(paletteer)
+
 
 effector_comp <- readRDS("./results/effector_loss_dom_40.RDS")
 # Keep only the columns written by 02_sources_to_del.R: this script adds the rest
