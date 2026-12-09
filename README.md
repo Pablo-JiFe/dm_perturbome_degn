@@ -40,7 +40,7 @@ Does the adult fly CNS contain a limited repertoire of perturbation-response pro
 ## Primary model
 
 ```math
-(I - \Tilde{W})^{-1}\delta = X
+(I - W̃)^{-1}\delta = X
 ```
 
 with `W[target, source]` built from synapse counts normalized by total input to the postsynaptic unit. Neuron-pair edges below the synapse threshold are removed **before** aggregation to cell-type units.
