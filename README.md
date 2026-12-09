@@ -40,7 +40,7 @@ Does the adult fly CNS contain a limited repertoire of perturbation-response pro
 ## Primary model
 
 ```math
-r_\infty=(I-W)^{-1}s
+(I - \Tilde{W})^{-1}\delta = X
 ```
 
 with `W[target, source]` built from synapse counts normalized by total input to the postsynaptic unit. Neuron-pair edges below the synapse threshold are removed **before** aggregation to cell-type units.
@@ -56,7 +56,7 @@ The main result uses:
 The principal matrix is indirect influence:
 
 ```math
-P_{indirect}=B[(I-W)^{-1}-I].
+P_{indirect} = X - \delta
 ```
 
 Subtracting `B` removes the direct self-stimulation term for effector units.
