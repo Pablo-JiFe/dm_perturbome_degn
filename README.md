@@ -9,7 +9,7 @@ Move to the directory
 ```bash
 cd ./dm_perturbome_degn
 ```
-## Dependancies
+## Dependencies
 R version > 4.5.0
 Rstudio not required but preffered to mdoify the number of cores to be used in scripts/_config.R  
 
