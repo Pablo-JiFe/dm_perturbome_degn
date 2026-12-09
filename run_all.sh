@@ -15,6 +15,9 @@ scripts=(
   scripts/07_3_del_source_res.R
   scripts/08_figures.R
   scripts/09_summary.R
+  scripts/10_1_rho_grid.R
+  scripts/10_2_rho_breakpoint.R
+  scripts/10_3_supplementary_3.R
 )
 
 for script in "${scripts[@]}"; do

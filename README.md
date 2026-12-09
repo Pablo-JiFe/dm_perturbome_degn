@@ -51,7 +51,7 @@ The main result uses:
 - spectral radius after rescaling: **0.90**;
 - output taxonomy: **fine effector groups**.
 
-`rho = 0.90` is used as the primary operating point because it allows multi-hop propagation without placing the linear system as close to the critical boundary as `rho = 0.99`. The pipeline does not rely on this choice: `06_sensitivity.R` explicitly repeats the analysis across `rho = 0.50, 0.70, 0.90, 0.95, 0.99`.
+`rho = 0.90` is used as the primary operating point because it allows multi-hop propagation without placing the linear system as close to the critical boundary as `rho = 0.99`. The pipeline does not rely on this choice: `06_sensitivity.R` explicitly repeats the analysis across `rho = 0.50, 0.70, 0.90, 0.95, 0.99`. `10_1_rho_grid.R` to `10_3_supplementary_3.R` check the choice on a finer grid (`rho = 0.50` to `0.99`, every `0.01`): the order of effector groups is stable up to a breakpoint at `rho = 0.90` (95% bootstrap CI 0.885–0.915) and changes quickly above it (Supplementary Figure 3).
 
 The principal matrix is indirect influence:
 
@@ -130,13 +130,24 @@ paper-facing figures
              v
 09_summary.R
 paper_evidence.tsv
+             |
+             v
+Choice of rho: breakpoint of the effector order (Supplementary Figure 3)
+  |-- 10_1_rho_grid.R
+    |-- Perturbome at rho = 0.50 to 0.99 (every 0.01)
+    |-- Effective number of units feeding each effector group
+  |-- 10_2_rho_breakpoint.R
+    |-- 1 - Spearman of the effector order between pairs of rho values
+    |-- Segmented regression of the consecutive change; bootstrap of the breakpoint over effector groups
+  |-- 10_3_supplementary_3.R
+    |-- plots/supplementary_3
 ```
 
 ## Run
 ```bash
 bash run_all.sh
 ```
-To select number of cores to be used for 05_comp_null.R and 07_2_del_source.R modify scripts/_config.R in line 4, the default is 1 core.
+To select number of cores to be used for 05_comp_null.R, 07_2_del_source.R and 10_1_rho_grid.R modify scripts/_config.R in line 4, the default is 1 core.
 
 For a quicker dry run of the parallel/permutation pieces only, without changing committed defaults:
 
@@ -179,6 +190,10 @@ HORN_PERMUTATIONS=20 DEGENERACY_PERMUTATIONS=19 DN_PERMUTATIONS=100 ./run_all.sh
 
 - `results/sensitivity/model_sensitivity.tsv`
 - `data/derived/sensitivity/type_edges_min*.parquet`
+- `results/rho_grid/feeding_units_rho_*.rds` (one per rho; lets a stopped `10_1_rho_grid.R` resume)
+- `results/rho_grid_feeding_units.rds`
+- `results/rho_breakpoint.rds`
+- `results/rho_breakpoint.tsv`
 
 ### Consolidated evidence
 
@@ -193,6 +208,7 @@ HORN_PERMUTATIONS=20 DEGENERACY_PERMUTATIONS=19 DN_PERMUTATIONS=100 ./run_all.sh
 ### Sensitivity
 - `plots/supplementary_1.pdf` / `plots/supplementary_1.jpeg`
 -  `plots/supplementary_2.pdf` / `plots/supplementary_2.jpeg`
+-  `plots/supplementary_3.pdf` / `plots/supplementary_3.jpeg`
 
 
 ## Important interpretation rules
