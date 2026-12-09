@@ -59,7 +59,7 @@ The principal matrix is indirect influence:
 P_{indirect} = X - \delta
 ```
 
-Subtracting `B` removes the direct self-stimulation term for effector units.
+Subtracting $$\delta$$ removes the direct self-stimulation term for effector units.
 
 ## Complete workflow
 
